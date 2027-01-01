@@ -18,7 +18,7 @@ COPY tools ./tools
 COPY --from=ui /src/ui/dist ./ui/dist
 RUN cargo build --release --locked -p rrouter
 
-FROM debian:12.10-slim AS runtime
+FROM debian:13.8-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN useradd -m -u 10001 rrouter && mkdir -p /data && chown -R rrouter:rrouter /data
 COPY --from=build /src/target/release/rrouter /usr/local/bin/rrouter
