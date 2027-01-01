@@ -1,7 +1,7 @@
 # Multi-stage Dockerfile for Railway / Docker deployment of rrouter (Riel Router).
 # Builds embedded React/Vite/Tailwind UI and compiles a single static-asset Rust binary.
 
-FROM node:22.14.0-bookworm-slim AS ui
+FROM node:24-bookworm-slim AS ui
 WORKDIR /src/ui
 COPY ui/package.json ui/package-lock.json ./
 RUN npm ci
