@@ -1,95 +1,153 @@
-# rrouter (Riel Router) — v0.7.0
+<div align="center">
 
-**Website:** [rrouter.cv](https://rrouter.cv)
+<img src="ui/public/app-icon.svg" width="84" alt="rrouter logo" />
 
-**rrouter** is a single-binary Rust AI gateway for personal, team, and agentic deployments. Any client speaking **OpenAI Chat**, **Anthropic Messages**, **OpenAI Responses**, or **Google Gemini** can call any configured upstream provider through a neutral event core, compiled-in plugin pipeline, traffic controller, vision adapter, multimodal transport, and embedded React Web UI (`/ui/`).
+# rrouter
 
-## What's in v0.7.0
+**One lightweight Rust binary to route, translate, meter, and observe all your AI APIs.**
 
-- **Universal Hub-and-Spoke Formats**: OpenAI Chat (`/v1/chat/completions`), Anthropic Messages (`/v1/messages`), OpenAI Responses (`/v1/responses` with per-key `previous_response_id` state), Gemini (`/v1beta/models/{model}:generateContent` & `:streamGenerateContent`), and `/v1/models` + `/v1beta/models`.
-- **Resilient Long-Stream Transport**: No hard total stream timeout; per-provider connect, first-chunk, and idle inter-chunk timeouts; SSE keepalive comments; instant upstream cancellation and `client_disconnect` billing on mid-stream or early client aborts; UTF-8 multi-byte chunk safety.
-- **Traffic Control & Key Pools**: Named routes, glob patterns, direct `provider/model`, tiered fallback chains, exponential backoff retry, per-provider & per-model key cooldowns honoring `Retry-After`, strategies (`ordered`, `cheapest`, `fastest` EWMA TTFB), optional hedging (logs `hedge_lost`), bounded sticky sessions, exact response cache, and tool output compression.
-- **Vision Adapter**: Automatically translates images—both top-level `ContentPart::Image` and `ContentPart::ToolResult.images`—via configured vision targets (`describe` / `ocr`) when a target model lacks native vision, with SQLite SHA-256 caching, vision-target fallback, and full client token/USD billing.
-- **Multimodal Endpoints**: Embeddings (`/v1/embeddings`), Image generation (`/v1/images/generations`), streaming Speech TTS (`/v1/audio/speech`), streaming multipart Transcriptions (`/v1/audio/transcriptions`), and async Video jobs (`/v1/videos`, `/v1/videos/{id}`, `/v1/videos/{id}/content` with safe auth-stripped, SSRF-validated redirects).
-- **Budgeting & Concurrency Accounting**: Per-key daily/monthly USD & token limits, 60s sliding-window TPM/RPM limits, per-provider-key USD quotas, atomic in-flight reservations released deterministically via RAII `Drop` guards (including aborts and panics), and accurate prompt-cache / cache-write pricing.
-- **Security Hardening**:
-  - `RROUTER_MASTER_KEY` uses **Argon2id + AES-256-GCM** (`enc:v2:`) with automatic pre-migration backups and reversible `rrouter migrate-kdf [--rollback]` CLI.
-  - **SSRF Protection**: `url`-crate canonical URL parsing + connect-time DNS IP validation (`SsrfSafeResolver`) blocking loopback, RFC1918, link-local/metadata, CGNAT, IPv4-mapped IPv6, and NAT64 (`64:ff9b::/96`), unless explicitly allowlisted via `RROUTER_ALLOWED_BASE_URL_HOSTS`.
-  - **No Credential Leaks**: Global `Policy::none()` on API/chat clients; media binary redirects strip all auth/custom headers and re-validate every redirect hop.
-  - **Admin Auth & Rate Limiting**: HttpOnly session cookies + CSRF header, strong `RROUTER_ADMIN_PASSWORD` policy on all binds (`--insecure-dev` opt-in for local dev), `ConnectInfo` + trusted-proxy `X-Forwarded-For` parsing, and public-bind refusal without active client keys.
-- **Operations & Observability**: Non-blocking SQLite read pool + async write worker + bounded live log ring, Prometheus `/metrics` with monotonic counters, optional OTLP trace export, deduped/rate-limited Webhook & Telegram alerts, hot SQLite `backup`/`restore` (with master-key verification across keys and alert tokens), and built-in `rrouter healthcheck`.
-- **Embedded Admin UI v0.7 (`/ui/`)**: React 19 + TypeScript + Motion (`motion/react`), collapsible floating glass sidebar + mobile dock, live routing topology overview, trace drawer with cURL repro (`<YOUR_RROUTER_KEY>`), controlled tab-aware polling, SSE backoff reconnect, focus-trapped modals/drawers, and full ESLint + Vitest + axe-core test suite.
+[![CI](https://github.com/prdhann/rrouter/actions/workflows/ci.yml/badge.svg)](https://github.com/prdhann/rrouter/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/prdhann/rrouter?label=release&color=e86f3a)](https://github.com/prdhann/rrouter/releases)
+[![License](https://img.shields.io/badge/license-AGPL--3.0--only-zinc)](LICENSE)
+[![Rust](https://img.shields.io/badge/rust-1.101-e86f3a?logo=rust&logoColor=white)](rust-toolchain.toml)
+[![Website](https://img.shields.io/badge/website-rrouter.cv-18181b)](https://rrouter.cv)
+
+[Quick Start](#quick-start) · [Features](#features) · [Architecture](#architecture) · [Docker](#docker) · [CLI](#cli) · [Configuration](#environment-variables)
+
+</div>
+
+---
+
+**rrouter** (*Riel Router*) is a self-hosted, single-binary AI gateway built in Rust with an embedded React admin dashboard. Point **Claude Code**, **Codex**, **Cursor**, **Cline**, or any **OpenAI / Anthropic / Gemini** client at one endpoint — rrouter handles protocol translation, key rotation, fallback chains, budgets, vision bridging, and live request tracing.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Clients["Clients (any format)"]
+    C1["OpenAI Chat / Responses"]
+    C2["Anthropic Messages"]
+    C3["Google Gemini"]
+  end
+
+  subgraph Core["rrouter (single binary)"]
+    direction TB
+    P["Auth · Rate Limit · Budget · Exact Cache"]
+    R["Routing · Key Pool · Fallback · Hedging"]
+    V["Vision Adapter · Pricing · Live Trace"]
+    UI["Embedded Web UI (/ui/)"]
+  end
+
+  subgraph Upstreams["Upstreams"]
+    U1["OpenAI / DeepSeek / Groq / xAI"]
+    U2["Anthropic / OpenRouter"]
+    U3["Gemini / Ollama / Custom"]
+  end
+
+  Clients --> Core --> Upstreams
+```
+
+## Features
+
+| Area | What you get |
+| --- | --- |
+| **Universal translation** | Hub-and-spoke codecs across `/v1/chat/completions`, `/v1/messages`, `/v1/responses`, `/v1beta/models/*`, and model listings. |
+| **Resilient streaming** | No hard total stream timeout; per-provider connect, first-chunk, and idle inter-chunk timeouts, SSE keepalives, UTF-8 chunk safety, and instant upstream cancellation on client abort. |
+| **Routing & key pools** | Named routes, glob rules, direct `provider/model`, tiered fallback chains, `ordered` / `cheapest` / `fastest` (EWMA TTFB) strategies, optional hedging, sticky sessions, and cooldowns honoring `Retry-After`. |
+| **Vision adapter** | Automatically describes or OCRs images (including tool-result images) for text-only models, with SHA-256 SQLite caching and fallback targets. |
+| **Multimodal endpoints** | Embeddings, image generation, streaming TTS, streaming multipart transcription, and async video jobs (`/v1/videos`). |
+| **Budgets & quotas** | Per-key daily/monthly USD & token caps, 60s sliding RPM/TPM windows, per-provider-key quotas, prompt-cache pricing, and RAII in-flight reservation guards (including disconnects). |
+| **Security by default** | Argon2id + AES-256-GCM secret storage (`enc:v2:`), connect-time SSRF DNS blocking, `Policy::none()` API redirects, HttpOnly + CSRF admin sessions, and strong password enforcement. |
+| **Observability & ops** | Non-blocking SQLite read pool + async write worker, Prometheus `/metrics`, optional OTLP tracing, Webhook & Telegram alerts, hot `backup`/`restore`, and `rrouter healthcheck`. |
+| **Embedded dashboard** | Fast React 19 UI at `/ui/` with live directional routing topology (desktop & mobile Flow tree), key pool switcher, trace drawer with cURL repro, and zero-bloat CSS animations. |
 
 ## Quick Start
 
+> Requirements: **Rust 1.101** (pinned in [`rust-toolchain.toml`](rust-toolchain.toml)) and **Node.js 24+** to build the embedded UI.
+
 ```bash
-# 1. Build UI and Rust binary (Rust 1.101.0 pinned in rust-toolchain.toml)
+# 1. Build embedded UI & single Rust binary
 npm --prefix ui ci && npm --prefix ui run build
 cargo build --release --locked -p rrouter
 
-# 2. Import sample providers & routes (optional)
+# 2. (Optional) Import starter providers & routes
 ./target/release/rrouter import config.example.toml
 
-# 3. Create your first client API key (raw key shown once)
-./target/release/rrouter key create --name mcp-vps --rpm 120 --max-concurrency 8
+# 3. Create your first client API key (raw key is shown once)
+./target/release/rrouter key create --name dev --rpm 120 --max-concurrency 8
 
-# 4. Validate config & secret references
+# 4. Validate config & start the server (dashboard at http://127.0.0.1:8080/ui/)
 ./target/release/rrouter check
-
-# 5. Start the server (UI at http://127.0.0.1:8080/ui/)
 RROUTER_ADMIN_USER=admin \
 RROUTER_ADMIN_PASSWORD='change-me-strong-password' \
 RROUTER_MASTER_KEY='change-me-master-key' \
 ./target/release/rrouter serve
 ```
 
-> **Local / Ollama providers**: Plaintext `http://` and loopback/private targets are blocked by default. To allow local providers (e.g. Ollama on `127.0.0.1:11434`), set `RROUTER_ALLOWED_BASE_URL_HOSTS=127.0.0.1,localhost`.
+> **Local / Ollama providers:** Plaintext `http://` and loopback/private IPs are blocked by default for SSRF safety. Allow them explicitly with:
+> ```bash
+> RROUTER_ALLOWED_BASE_URL_HOSTS=127.0.0.1,localhost
+> ```
 
-## Key Environment Variables
+## Docker
+
+```bash
+docker build -t rrouter:v0.7.0 .
+docker run -d --name rrouter \
+  -p 8080:8080 \
+  -v rrouter-data:/data \
+  -e RROUTER_DB_PATH=/data/rrouter.db \
+  -e RROUTER_ADMIN_USER=admin \
+  -e RROUTER_ADMIN_PASSWORD='change-me-strong-password' \
+  -e RROUTER_MASTER_KEY='change-me-master-key' \
+  rrouter:v0.7.0
+```
+
+Health check endpoint: `GET /healthz` (also used by the built-in `rrouter healthcheck` command). Create at least one active client key before exposing the gateway publicly.
+
+## Environment Variables
 
 | Variable | Purpose |
-|---|---|
+| --- | --- |
 | `RROUTER_BIND` | Bind address (default `127.0.0.1:8080`) |
 | `RROUTER_DB_PATH` | SQLite database path (default `rrouter.db`) |
-| `RROUTER_ADMIN_USER` / `RROUTER_ADMIN_PASSWORD` | Admin dashboard credentials (strong password required; use `--insecure-dev` for local dev without one) |
-| `RROUTER_MASTER_KEY` | Enables Argon2id + AES-256-GCM encryption for stored provider keys & alert tokens |
-| `RROUTER_ALLOWED_BASE_URL_HOSTS` | Comma-separated allowlist of hostnames, IPs, or CIDRs exempt from SSRF/HTTPS blocking (e.g. `127.0.0.1,10.0.0.0/8`) |
-| `RROUTER_TRUSTED_PROXIES` | Comma-separated proxy IPs/CIDRs trusted for `X-Forwarded-For` client IP extraction |
-| `RROUTER_OTLP_ENDPOINT` | Optional OTLP HTTP endpoint for span export |
+| `RROUTER_ADMIN_USER` / `RROUTER_ADMIN_PASSWORD` | Admin dashboard credentials (`--insecure-dev` for local dev without one) |
+| `RROUTER_MASTER_KEY` | Enables Argon2id + AES-256-GCM encryption for stored keys & alert tokens |
+| `RROUTER_ALLOWED_BASE_URL_HOSTS` | Comma-separated allowlist of hostnames, IPs, or CIDRs exempt from SSRF/HTTPS blocking |
+| `RROUTER_TRUSTED_PROXIES` | Comma-separated proxy IPs/CIDRs trusted for `X-Forwarded-For` |
+| `RROUTER_COOKIE_SECURE` | Force `Secure` cookie attribute behind TLS proxies |
+| `RROUTER_OTLP_ENDPOINT` | Optional OTLP HTTP endpoint for trace export |
 
-## CLI Subcommands
+## CLI
 
-- `rrouter serve [--allow-unauthenticated-local] [--insecure-dev]` — Run gateway + embedded UI
-- `rrouter check` — Validate config, routes, and secret references
-- `rrouter healthcheck [--url ...]` — Probe `/healthz` (used by Docker `HEALTHCHECK`)
-- `rrouter key ...` — Create, list, revoke, and configure client API keys
-- `rrouter provider-key ...` — Manage multi-key pools (import, enable, disable, delete, test)
-- `rrouter export` / `rrouter import` — Export/import TOML configuration
-- `rrouter backup <file>` / `rrouter restore <file>` — Hot SQLite backup and verified restore
-- `rrouter migrate-kdf [--rollback]` — Migrate encrypted secrets between legacy SHA-256 (`enc:`) and Argon2id (`enc:v2:`)
+| Command | Description |
+| --- | --- |
+| `rrouter serve` | Start gateway + embedded UI (`--allow-unauthenticated-local`, `--insecure-dev`) |
+| `rrouter check` | Validate config, routes, and secret references |
+| `rrouter healthcheck [--url ...]` | Probe `/healthz` |
+| `rrouter key ...` | Create, list, revoke, and configure client API keys |
+| `rrouter provider-key ...` | Manage multi-key pools (import, enable, disable, delete, test) |
+| `rrouter export` / `rrouter import` | Export or import TOML configuration |
+| `rrouter backup` / `rrouter restore` | Hot SQLite backup and verified restore |
+| `rrouter migrate-kdf [--rollback]` | Migrate secrets between legacy SHA-256 (`enc:`) and Argon2id (`enc:v2:`) |
 
-## Deployment (Docker / Railway)
+<details>
+<summary><strong>Workspace layout</strong></summary>
 
-1. Use the multi-stage `Dockerfile` (non-root user, built-in `rrouter healthcheck`).
-2. Attach a persistent volume at `/data` (`RROUTER_DB_PATH=/data/rrouter.db`).
-3. Set `RROUTER_ADMIN_USER`, `RROUTER_ADMIN_PASSWORD`, `RROUTER_MASTER_KEY`, and any `env:` provider keys.
-4. Create at least one active client key before binding publicly (`0.0.0.0:$PORT`).
-5. Health check path: `/healthz` (returns `{"status":"ok","service":"rrouter","version":"0.7.0",...}`).
+- `crates/rrouter-core` — Zero-I/O neutral conversation/media models, `StreamEvent`, `Fault`, `Plugin`, SSRF validators.
+- `crates/rrouter-formats` — Bidirectional codecs for OpenAI Chat, Anthropic, OpenAI Responses, Gemini, and media.
+- `crates/rrouter-upstream` — Shared `reqwest` client, `SsrfSafeResolver`, streaming timeout/keepalive engine, safe media redirects.
+- `crates/rrouter-store` — Bundled SQLite (`rusqlite`), WAL migrations, read pool + async write worker, `ArcSwap` hot reload, Argon2id/AES-256-GCM cipher, backup/restore, caches.
+- `crates/rrouter-plugins` — Built-in plugins (`budget`, `routing`, `vision_adapter`, `pricing`, `request_log`, `responses_state`, `exact_cache`, `compression`, `credentials`, `key_runtime`).
+- `crates/rrouter-server` — Axum router, public AI + multimodal endpoints, Admin REST API + Live Log SSE, Prometheus metrics, alerts, `rust-embed` UI.
+- `crates/rrouter` — CLI binary.
+- `ui/` — React 19 + TypeScript + Vite + Tailwind + Motion admin dashboard.
+- `examples/plugins` & `tools/loadtest` — Example plugins and load generator.
 
-## Workspace Layout
-
-- `crates/rrouter-core`: Zero-I/O neutral conversation/media models, `StreamEvent`, `Fault`, `Plugin`, SSRF URL/IP validators.
-- `crates/rrouter-formats`: Bidirectional codecs for OpenAI Chat, Anthropic, OpenAI Responses, Gemini, and media.
-- `crates/rrouter-upstream`: Shared `reqwest` client, `SsrfSafeResolver`, streaming timeout/keepalive engine, safe media redirects.
-- `crates/rrouter-store`: Bundled SQLite (`rusqlite`), WAL migrations (v5), read pool + async write worker, `ArcSwap` hot reload, Argon2id/AES-256-GCM cipher, backup/restore, vision cache, responses state, video jobs.
-- `crates/rrouter-plugins`: Built-in plugins (`budget`, `routing`, `vision_adapter`, `pricing`, `request_log`, `responses_state`, `exact_cache`, `compression`, `credentials`, `key_runtime`).
-- `crates/rrouter-server`: Axum router, public AI + multimodal endpoints, Admin REST API + Live Log SSE, Prometheus metrics, alerts, `rust-embed` UI.
-- `crates/rrouter`: CLI binary.
-- `ui/`: React 19 + TypeScript + Vite + Tailwind + Motion admin dashboard.
-- `examples/plugins` & `tools/loadtest`: Example plugins and load generator.
+</details>
 
 ## License
 
-Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0-only)** — see [`LICENSE`](LICENSE) for full terms.
+Licensed under the **GNU Affero General Public License v3.0 (`AGPL-3.0-only`)** — see [`LICENSE`](LICENSE) for details.
 
-Copyright (C) 2026–2027 Pratama Ramadhanu (`prdhann`).
+Copyright (C) 2026–2027 [`prdhann`](https://github.com/prdhann).
