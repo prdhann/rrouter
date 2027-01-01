@@ -1,0 +1,38 @@
+[package]
+name = "rrouter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "rrouter"
+path = "src/main.rs"
+
+[features]
+default = ["routing", "vision-adapter", "pricing", "request-log", "responses-state", "media"]
+routing = ["rrouter-plugins/routing"]
+vision-adapter = ["rrouter-plugins/vision-adapter"]
+pricing = ["rrouter-plugins/pricing"]
+request-log = ["rrouter-plugins/request-log"]
+responses-state = ["rrouter-plugins/responses-state"]
+media = ["rrouter-plugins/media"]
+
+[dependencies]
+rrouter-core.workspace = true
+rrouter-formats.workspace = true
+rrouter-plugins.workspace = true
+rrouter-server.workspace = true
+rrouter-store.workspace = true
+rrouter-upstream.workspace = true
+chrono.workspace = true
+clap.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

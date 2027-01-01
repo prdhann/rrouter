@@ -1,0 +1,15 @@
+[package]
+name = "rrouter-formats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+rrouter-core.workspace = true
+bytes.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true

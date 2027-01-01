@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <!-- Continuous G2 superellipse squircle (softer than rect rx=30) -->
+    <clipPath id="sqClip">
+      <path d="M64 0C97.2 0 109.6 0 118.8 9.2C128 18.4 128 30.8 128 64C128 97.2 128 109.6 118.8 118.8C109.6 128 97.2 128 64 128C30.8 128 18.4 128 9.2 118.8C0 109.6 0 97.2 0 64C0 30.8 0 18.4 9.2 9.2C18.4 0 30.8 0 64 0Z"/>
+    </clipPath>
+
+    <!-- Quiet smoked-glass obsidian base -->
+    <linearGradient id="bgBase" x1="40" y1="0" x2="88" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#19191E"/>
+      <stop offset="52%" stop-color="#0D0D10"/>
+      <stop offset="100%" stop-color="#070709"/>
+    </linearGradient>
+
+    <!-- Subtle top-left glass sheen (no harsh dome edge) -->
+    <radialGradient id="glassSheen" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(44 12) rotate(66) scale(78 106)">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.12)"/>
+      <stop offset="50%" stop-color="rgba(255,255,255,0.02)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+
+    <!-- Whisper-soft amber ambient tint behind the dot -->
+    <radialGradient id="amberTint" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(89 52) scale(34 32)">
+      <stop offset="0%" stop-color="rgba(232,111,58,0.09)"/>
+      <stop offset="100%" stop-color="rgba(232,111,58,0)"/>
+    </radialGradient>
+
+    <!-- Clean neutral specular hairline rim (no prismatic overdoing) -->
+    <linearGradient id="rimOuter" x1="28" y1="0" x2="100" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.28)"/>
+      <stop offset="40%" stop-color="rgba(255,255,255,0.10)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.06)"/>
+    </linearGradient>
+
+    <!-- Gentle vertical glass gradient on ribbons (no harsh tube highlight) -->
+    <linearGradient id="ribbonPrimary" x1="35" y1="26" x2="72" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F2F2F5"/>
+      <stop offset="100%" stop-color="#CFCFD6"/>
+    </linearGradient>
+    <linearGradient id="ribbonSecondary" x1="54" y1="48" x2="76" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.52)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.24)"/>
+    </linearGradient>
+
+    <!-- Understated warm amber bead -->
+    <radialGradient id="amberBead" cx="38%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#F59668"/>
+      <stop offset="52%" stop-color="#E86F3A"/>
+      <stop offset="100%" stop-color="#C45323"/>
+    </radialGradient>
+
+    <!-- Soft diffused highlight blur for amber bead -->
+    <filter id="beadSheenBlur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.15"/>
+    </filter>
+    <radialGradient id="beadSheenGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(255,244,232,0.58)"/>
+      <stop offset="100%" stop-color="rgba(255,220,190,0)"/>
+    </radialGradient>
+    <clipPath id="beadClip">
+      <circle cx="88.8" cy="52" r="5"/>
+    </clipPath>
+
+    <!-- Soft restrained depth shadow -->
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.40"/>
+    </filter>
+  </defs>
+
+  <g clip-path="url(#sqClip)">
+    <rect width="128" height="128" fill="url(#bgBase)"/>
+    <rect width="128" height="128" fill="url(#glassSheen)"/>
+    <rect width="128" height="128" fill="url(#amberTint)"/>
+  </g>
+  <!-- Single crisp outer hairline rim on continuous squircle -->
+  <path d="M64 0.75C96.8 0.75 109.1 0.75 118.2 9.8C127.25 18.9 127.25 31.2 127.25 64C127.25 96.8 127.25 109.1 118.2 118.2C109.1 127.25 96.8 127.25 64 127.25C31.2 127.25 18.9 127.25 9.8 118.2C0.75 109.1 0.75 96.8 0.75 64C0.75 31.2 0.75 18.9 9.8 9.8C18.9 0.75 31.2 0.75 64 0.75Z" stroke="url(#rimOuter)" stroke-width="1.35"/>
+
+  <!-- Ribbon Sweep Double-r (clean, restrained, balanced) -->
+  <g filter="url(#softShadow)">
+    <path d="M54 94C54 73 56.8 61.5 62.5 56C66.5 52.5 70 52 74.5 52" stroke="url(#ribbonSecondary)" stroke-width="11.5" stroke-linecap="round"/>
+    <path d="M35 94C35 66 39 48 47 40C52 35 57 32 63.5 32" stroke="url(#ribbonPrimary)" stroke-width="11.5" stroke-linecap="round"/>
+    <circle cx="76.8" cy="32" r="4.6" fill="url(#ribbonPrimary)"/>
+    <path d="M89.2 32H92.5" stroke="url(#ribbonPrimary)" stroke-width="11.5" stroke-linecap="round"/>
+    <circle cx="88.8" cy="52" r="5" fill="url(#amberBead)"/>
+  </g>
+  <!-- Soft diffused light highlight clipped inside the amber bead (melts naturally, no hard dot) -->
+  <g clip-path="url(#beadClip)">
+    <ellipse cx="87.1" cy="49.7" rx="3.1" ry="2.2" transform="rotate(-28 87.1 49.7)" fill="url(#beadSheenGrad)" filter="url(#beadSheenBlur)"/>
+  </g>
+</svg>
