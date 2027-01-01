@@ -1,0 +1,87 @@
+# Example dynamic configuration import file (`rrouter import config.example.toml`).
+# Secrets use `env:VAR_NAME` (recommended on Railway) or encrypted DB values via UI.
+
+[[providers]]
+id = "openai"
+name = "OpenAI"
+preset = "openai"
+format = "openai_chat"
+base_url = "https://api.openai.com"
+secret_ref = "env:OPENAI_API_KEY"
+enabled = true
+free_tier_data_policy = false
+models = ["gpt-4o", "gpt-4o-mini", "text-embedding-3-small", "whisper-1", "tts-1"]
+
+[providers.timeouts]
+connect_timeout_secs = 15
+first_chunk_timeout_secs = 200
+idle_chunk_timeout_secs = 360
+keepalive_interval_secs = 25
+
+[[providers]]
+id = "anthropic"
+name = "Anthropic"
+preset = "anthropic"
+format = "anthropic"
+base_url = "https://api.anthropic.com"
+secret_ref = "env:ANTHROPIC_API_KEY"
+enabled = true
+free_tier_data_policy = false
+models = ["claude-sonnet-4-5", "claude-haiku-4-5"]
+
+[[providers]]
+id = "gemini"
+name = "Google Gemini"
+preset = "gemini"
+format = "gemini"
+base_url = "https://generativelanguage.googleapis.com"
+secret_ref = "env:GEMINI_API_KEY"
+enabled = true
+free_tier_data_policy = true
+models = ["gemini-2.5-flash", "gemini-2.5-pro"]
+
+[[routes]]
+name = "coder"
+description = "Primary coding role route with fallback and OCR vision adapter"
+pick = "ordered"
+tries = 3
+retry_count = 1
+retry_backoff_ms = 400
+enabled = true
+
+[[routes.targets]]
+provider_id = "openai"
+model = "gpt-4o"
+weight = 1
+
+[[routes.targets]]
+provider_id = "anthropic"
+model = "claude-sonnet-4-5"
+weight = 1
+
+[routes.vision_adapter]
+enabled = true
+mode = "ocr"
+cache_ttl_secs = 3600
+
+[[routes.vision_adapter.vision_targets]]
+provider_id = "gemini"
+model = "gemini-2.5-flash"
+weight = 1
+
+[[prices]]
+provider_id = "openai"
+model = "gpt-4o"
+input_per_million = 2.5
+output_per_million = 10.0
+cached_input_per_million = 1.25
+cache_write_per_million = 0.0
+reasoning_per_million = 10.0
+
+[[model_flags]]
+provider_id = "gemini"
+model = "gemini-2.5-flash"
+supports_vision = true
+supports_tools = true
+supports_reasoning = true
+free_tier_data_policy = true

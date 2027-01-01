@@ -1,0 +1,17 @@
+# Example boot configuration for rrouter (Riel Router).
+# Dynamic providers, routes, client keys, prices, and model flags live in SQLite
+# and can be edited from the Web UI (/ui/) or imported/exported via TOML.
+
+bind = "127.0.0.1:8080"
+db_path = "./data/rrouter.db"
+max_global_concurrency = 256
+max_upload_concurrency = 16
+max_json_body_bytes = 16777216
+max_upload_bytes = 104857600
+log_channel_capacity = 4096
+live_log_ring_size = 500
+log_retention_days = 90
+shutdown_timeout_secs = 30
+allow_unauthenticated_local = false
+responses_state_enabled = true
+responses_state_ttl_hours = 24

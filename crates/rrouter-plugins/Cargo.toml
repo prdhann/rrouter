@@ -1,0 +1,40 @@
+[package]
+name = "rrouter-plugins"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["routing", "vision-adapter", "pricing", "request-log", "responses-state", "media"]
+routing = []
+vision-adapter = []
+pricing = []
+request-log = []
+responses-state = []
+media = []
+
+[dependencies]
+rrouter-core.workspace = true
+rrouter-formats.workspace = true
+rrouter-store.workspace = true
+rrouter-upstream.workspace = true
+async-trait.workspace = true
+base64.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+futures-util.workspace = true
+hex.workspace = true
+http.workspace = true
+parking_lot.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+wildmatch.workspace = true
+
+[lints]
+workspace = true

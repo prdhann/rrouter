@@ -1,0 +1,72 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rrouter-core",
+    "crates/rrouter-formats",
+    "crates/rrouter-upstream",
+    "crates/rrouter-store",
+    "crates/rrouter-plugins",
+    "crates/rrouter-server",
+    "crates/rrouter",
+    "examples/plugins",
+    "tools/loadtest",
+]
+
+[workspace.package]
+version = "0.7.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+
+[workspace.dependencies]
+rrouter-core = { path = "crates/rrouter-core" }
+rrouter-formats = { path = "crates/rrouter-formats" }
+rrouter-upstream = { path = "crates/rrouter-upstream" }
+rrouter-store = { path = "crates/rrouter-store" }
+rrouter-plugins = { path = "crates/rrouter-plugins" }
+rrouter-server = { path = "crates/rrouter-server" }
+
+aes-gcm = "0.10"
+arc-swap = "1.7"
+argon2 = "0.5"
+async-trait = "0.1"
+axum = { version = "0.8", features = ["json", "multipart", "macros", "query"] }
+base64 = "0.22"
+bytes = "1.10"
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4.5", features = ["derive", "env"] }
+futures-util = "0.3"
+hex = "0.4"
+http = "1.2"
+mime_guess = "2.0"
+parking_lot = "0.12"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json", "multipart", "http2"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+rust-embed = "8.5"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+subtle = "2.6"
+thiserror = "2.0"
+tokio = { version = "1.43", features = ["rt-multi-thread", "macros", "signal", "sync", "time", "net", "io-util", "fs"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+toml = "0.8"
+tower-http = { version = "0.6", features = ["cors", "limit", "trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+url = "2.5"
+uuid = { version = "1.12", features = ["v4", "serde"] }
+wildmatch = "2.4"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
