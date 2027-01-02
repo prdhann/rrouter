@@ -108,8 +108,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Wave 3 UI fixes: Claude #3, Carbon F-16 & F-17', () => {
-  it('Claude #3: renders OverviewPage empty state outside <table> so 390px mobile does not break', () => {
+describe('UI regressions: layout, modals, downloads, and routing', () => {
+  it('renders OverviewPage empty state outside <table> so 390px mobile does not break', () => {
     render(
       <OverviewPage
         summary={null}
@@ -127,7 +127,7 @@ describe('Wave 3 UI fixes: Claude #3, Carbon F-16 & F-17', () => {
     expect(cta.closest('table')).toBeNull();
   });
 
-  it('F-16: Escape on stacked modals only closes the topmost modal first', async () => {
+  it('Escape on stacked modals only closes the topmost modal first', async () => {
     const user = userEvent.setup();
     render(<StackedModalsHarness />);
 
@@ -146,7 +146,7 @@ describe('Wave 3 UI fixes: Claude #3, Carbon F-16 & F-17', () => {
     });
   });
 
-  it('F-16: downloadBackup and exportLogsCsv use fetch() and surface 401/5xx errors instead of silent downloads', async () => {
+  it('downloadBackup and exportLogsCsv use fetch() and surface 401/5xx errors instead of silent downloads', async () => {
     const onUnauthorized = vi.fn();
     setUnauthorizedHandler(onUnauthorized);
 
@@ -168,7 +168,7 @@ describe('Wave 3 UI fixes: Claude #3, Carbon F-16 & F-17', () => {
     await expect(api.exportLogsCsv({ since_hours: 24 })).rejects.toThrow('req-csv-500');
   });
 
-  it('F-16: editing a route preserves all vision_targets including tier and weight', async () => {
+  it('editing a route preserves all vision_targets including tier and weight', async () => {
     const user = userEvent.setup();
     const saveSpy = vi.spyOn(api, 'saveRoute').mockResolvedValue(sampleRouteWithMultiVision);
 
@@ -198,7 +198,7 @@ describe('Wave 3 UI fixes: Claude #3, Carbon F-16 & F-17', () => {
     ]);
   });
 
-  it('F-16: SettingsPage allows explicitly clearing a configured telegram_bot_token', async () => {
+  it('SettingsPage allows explicitly clearing a configured telegram_bot_token', async () => {
     const user = userEvent.setup();
     vi.spyOn(api, 'getAlerts').mockResolvedValue({
       webhook_url: null,
@@ -241,7 +241,7 @@ describe('Wave 3 UI fixes: Claude #3, Carbon F-16 & F-17', () => {
     });
   });
 
-  it('F-16: EndpointKeysPage allows explicitly clearing expires_at when editing a key', async () => {
+  it('EndpointKeysPage allows explicitly clearing expires_at when editing a key', async () => {
     const user = userEvent.setup();
     const updateSpy = vi
       .spyOn(api, 'updateKeyProfile')
@@ -273,7 +273,7 @@ describe('Wave 3 UI fixes: Claude #3, Carbon F-16 & F-17', () => {
     });
   });
 
-  it('F-17: TraceDrawer generates format-specific cURL repro for Anthropic and Gemini', () => {
+  it('TraceDrawer generates format-specific cURL repro for Anthropic and Gemini', () => {
     const anthropicEntry: RequestLogEntry = {
       id: 'req-anth',
       timestamp: '2026-01-01T12:00:00Z',
@@ -313,7 +313,7 @@ describe('Wave 3 UI fixes: Claude #3, Carbon F-16 & F-17', () => {
     expect(screen.getByText(/"contents":/i)).toBeInTheDocument();
   });
 
-  it('F-17: deletePrice and deleteFlags use query parameters for models containing slashes', async () => {
+  it('deletePrice and deleteFlags use query parameters for models containing slashes', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(
       async () =>
         new Response(JSON.stringify({ deleted: true }), {

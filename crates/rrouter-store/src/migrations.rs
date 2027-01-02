@@ -370,7 +370,7 @@ mod tests {
     }
 
     #[test]
-    fn carbon_f09_interrupted_alter_table_migration_recovers_cleanly() {
+    fn interrupted_alter_table_migration_recovers_cleanly() {
         let conn = Connection::open_in_memory().unwrap();
         run_migrations(&conn).unwrap();
         // Simulate a DB where v3 & v5 columns already exist but schema_version was rolled back to 2

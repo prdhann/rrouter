@@ -1434,7 +1434,7 @@ data: [DONE]
     }
 
     #[test]
-    fn carbon_f10_protocol_conversions_and_stream_eof_finish() {
+    fn protocol_conversions_and_stream_eof_finish() {
         // 1. Gemini merges consecutive same-role messages (parallel tool results) & wraps non-object JSON
         let oa_tools = br#"{
             "model": "gemini-2.5-flash",

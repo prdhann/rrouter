@@ -1005,7 +1005,7 @@ mod tests {
     }
 
     #[test]
-    fn carbon_f14_provider_key_spent_usd_and_monthly_aggregates_survive_usage_log_pruning() {
+    fn provider_key_spent_usd_and_monthly_aggregates_survive_usage_log_pruning() {
         let dir = std::env::temp_dir().join(format!("rrouter-f14-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let db_path = dir.join("f14.db");

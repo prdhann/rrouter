@@ -1675,7 +1675,7 @@ mod tests {
     }
 
     #[test]
-    fn carbon_f03_restore_blocks_views_ssrf_bad_refs_and_clears_state() {
+    fn restore_blocks_views_ssrf_bad_refs_and_clears_state() {
         let dir = std::env::temp_dir().join(format!("rrouter-f03-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let db_path = dir.join("live.db");
@@ -1809,8 +1809,7 @@ mod tests {
     }
 
     #[test]
-    fn carbon_f11_telegram_token_rejects_plaintext_without_master_key_and_fails_closed_on_decrypt_error(
-    ) {
+    fn telegram_token_rejects_plaintext_without_master_key_and_fails_closed_on_decrypt_error() {
         let boot = BootConfig {
             db_path: ":memory:".into(),
             ..BootConfig::default()

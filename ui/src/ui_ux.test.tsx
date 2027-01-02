@@ -76,7 +76,7 @@ const sampleSummary: UsageSummary = {
   dropped_logs: 0,
 };
 
-describe('Dhann #13 UI/UX polish', () => {
+describe('UI/UX polish and interactive flows', () => {
   it('shows Providers and Usage in mobile dock and puts Logs & Audit inside categorized More sheet', async () => {
     const user = userEvent.setup();
     const { container } = render(<SidebarHarness />);

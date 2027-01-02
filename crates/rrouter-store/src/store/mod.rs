@@ -980,7 +980,7 @@ targets = [{ provider_id = "real", model = "gpt-4o" }]
     }
 
     #[test]
-    fn carbon_f09_responses_state_bounds_and_video_jobs_pruning() {
+    fn responses_state_bounds_and_video_jobs_pruning() {
         let boot = BootConfig {
             db_path: ":memory:".into(),
             log_retention_days: 7,

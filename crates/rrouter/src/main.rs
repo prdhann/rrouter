@@ -935,7 +935,7 @@ mod tests {
     }
 
     #[test]
-    fn carbon_f15_healthcheck_url_from_bind_and_readonly_cli_disables_auto_migrate() {
+    fn healthcheck_url_from_bind_and_readonly_cli_disables_auto_migrate() {
         assert_eq!(
             default_healthcheck_url_from_bind("0.0.0.0:9090"),
             "http://127.0.0.1:9090/healthz"

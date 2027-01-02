@@ -2326,8 +2326,7 @@ async fn healthz_reports_v07_workspace_version() {
 }
 
 #[tokio::test]
-async fn carbon_f01_public_bind_allows_first_boot_and_all_expired_keys_while_failing_closed_on_client_api(
-) {
+async fn public_bind_allows_first_boot_and_all_expired_keys_while_failing_closed_on_client_api() {
     use rrouter_server::auth::{authenticate_client, enforce_public_bind_policy};
 
     let boot = BootConfig {
@@ -2372,7 +2371,7 @@ async fn carbon_f01_public_bind_allows_first_boot_and_all_expired_keys_while_fai
 }
 
 #[tokio::test]
-async fn carbon_f05_webhook_otlp_ssrf_and_telegram_token_validation() {
+async fn webhook_otlp_ssrf_and_telegram_token_validation() {
     use std::sync::atomic::{AtomicUsize, Ordering};
     let local_sink_hits = Arc::new(AtomicUsize::new(0));
     let sink_hits_c = local_sink_hits.clone();
@@ -2470,7 +2469,7 @@ async fn carbon_f05_webhook_otlp_ssrf_and_telegram_token_validation() {
 }
 
 #[tokio::test]
-async fn carbon_f04_blocks_gemini_and_video_path_query_injection() {
+async fn blocks_gemini_and_video_path_query_injection() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     let forbidden_hits = Arc::new(AtomicUsize::new(0));
@@ -2607,7 +2606,7 @@ async fn carbon_f04_blocks_gemini_and_video_path_query_injection() {
 }
 
 #[tokio::test]
-async fn carbon_f06_midstream_error_suppresses_fake_success_frames_and_bills_emitted_output() {
+async fn midstream_error_suppresses_fake_success_frames_and_bills_emitted_output() {
     let upstream_url = serve(Router::new().route(
         "/v1/chat/completions",
         post(|| async {
@@ -2752,7 +2751,7 @@ async fn carbon_f06_midstream_error_suppresses_fake_success_frames_and_bills_emi
 }
 
 #[tokio::test]
-async fn carbon_f07_upstream_body_timeout_size_cap_and_peek_event_cap() {
+async fn upstream_body_timeout_size_cap_and_peek_event_cap() {
     use futures_util::stream;
 
     let upstream_url = serve(
@@ -2857,7 +2856,7 @@ async fn carbon_f07_upstream_body_timeout_size_cap_and_peek_event_cap() {
 }
 
 #[tokio::test]
-async fn carbon_f08_hedged_stream_no_double_exec_loser_key_cost_sticky_and_on_provider_end() {
+async fn hedged_stream_no_double_exec_loser_key_cost_sticky_and_on_provider_end() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct SpyProviderEndPlugin(Arc<AtomicUsize>);
@@ -3151,7 +3150,7 @@ async fn carbon_f08_hedged_stream_no_double_exec_loser_key_cost_sticky_and_on_pr
 }
 
 #[tokio::test]
-async fn carbon_f12_session_cookie_secure_multi_hop_case_insensitive_and_logout_clear() {
+async fn session_cookie_secure_multi_hop_case_insensitive_and_logout_clear() {
     let boot = BootConfig {
         db_path: ":memory:".into(),
         trusted_proxies: vec!["127.0.0.1".into()],
@@ -3206,7 +3205,7 @@ async fn carbon_f12_session_cookie_secure_multi_hop_case_insensitive_and_logout_
 }
 
 #[tokio::test]
-async fn carbon_f13_video_isolation_vision_keypool_detail_and_exact_cache_no_double_charge() {
+async fn video_isolation_vision_keypool_detail_and_exact_cache_no_double_charge() {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     let chat_hits = Arc::new(AtomicUsize::new(0));
@@ -3491,7 +3490,7 @@ async fn carbon_f13_video_isolation_vision_keypool_detail_and_exact_cache_no_dou
 }
 
 #[tokio::test]
-async fn carbon_f17_f18_slash_model_delete_bulk_limit_and_cooldown_status() {
+async fn slash_model_delete_bulk_limit_and_cooldown_status() {
     let boot = BootConfig {
         db_path: ":memory:".into(),
         ..BootConfig::default()
@@ -3535,7 +3534,7 @@ async fn carbon_f17_f18_slash_model_delete_bulk_limit_and_cooldown_status() {
     let http = reqwest::Client::new();
     let cookie = format!("rrouter_session={sess_tok}");
 
-    // 1. F-17: DELETE price & model-flags with unencoded `/` in model name (reverse-proxy safe)
+    // 1. DELETE price & model-flags with unencoded `/` in model name (reverse-proxy safe)
     let del_p = http
         .delete(format!(
             "{gw_url}/admin/api/prices/openrouter/openai/gpt-4o-mini"
@@ -3568,7 +3567,7 @@ async fn carbon_f17_f18_slash_model_delete_bulk_limit_and_cooldown_status() {
     );
     assert!(store.list_model_flags().is_empty());
 
-    // 2. F-18: bulk-create with >500 profiles array must be rejected 400
+    // 2. bulk-create with >500 profiles array must be rejected 400
     let too_many: Vec<KeyProfile> = (0..501)
         .map(|i| KeyProfile {
             name: format!("k{i}"),
@@ -3589,7 +3588,7 @@ async fn carbon_f17_f18_slash_model_delete_bulk_limit_and_cooldown_status() {
         "bulk-create with 501 profiles must be rejected with 400"
     );
 
-    // 3. F-18: ProviderKeyStatus::Cooldown in DB must put key in cooldown on sync
+    // 3. ProviderKeyStatus::Cooldown in DB must put key in cooldown on sync
     store
         .import_bulk_provider_keys(
             "openrouter",

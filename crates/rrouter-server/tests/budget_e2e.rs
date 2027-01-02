@@ -885,7 +885,7 @@ async fn f15_parallel_requests_respect_budget_and_token_reservations() {
 }
 
 #[tokio::test]
-async fn carbon_f02_zero_spend_overshoot_wildcard_default_route_and_responses_state_budget() {
+async fn zero_spend_overshoot_wildcard_default_route_and_responses_state_budget() {
     let upstream_url = spawn_server(
         Router::new()
             .route(
@@ -1179,7 +1179,7 @@ async fn carbon_f02_zero_spend_overshoot_wildcard_default_route_and_responses_st
 }
 
 #[tokio::test]
-async fn claude1_client_disconnect_after_upstream_dispatch_bills_output_tokens_and_blocks_next() {
+async fn client_disconnect_after_upstream_dispatch_bills_output_tokens_and_blocks_next() {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Arc;
 

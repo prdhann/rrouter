@@ -154,7 +154,7 @@ mod tests {
     }
 
     #[test]
-    fn carbon_f07_sse_parser_rejects_oversized_line_and_frame() {
+    fn sse_parser_rejects_oversized_line_and_frame() {
         let mut p = SseParser::new();
         let huge = vec![b'a'; MAX_SSE_LINE_BYTES + 16];
         assert!(p.push_checked(&huge).is_err());
