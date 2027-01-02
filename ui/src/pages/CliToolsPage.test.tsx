@@ -32,7 +32,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('U-02 CliToolsPage explicit placeholder and freshly created raw key', () => {
+describe('CliToolsPage explicit placeholder and freshly created raw key', () => {
   it('uses <YOUR_RROUTER_KEY> placeholder by default and never embeds truncated prefixes', async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);

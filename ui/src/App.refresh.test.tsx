@@ -17,7 +17,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('U-08 Promise.allSettled partial refresh resilience', () => {
+describe('Promise.allSettled partial refresh resilience', () => {
   it('populates succeeded queries and displays non-destructive warning when one refresh query fails', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);

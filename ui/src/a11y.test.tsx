@@ -89,7 +89,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('U-05 Accessibility: focus trap, Esc, restore focus, labels, and axe audit', () => {
+describe('Accessibility: focus trap, Esc, restore focus, labels, and axe audit', () => {
   it('traps Tab and Shift+Tab inside Modal, closes on Esc, and restores focus to trigger', async () => {
     const user = userEvent.setup();
     render(<ModalHarness />);

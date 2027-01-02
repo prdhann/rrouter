@@ -39,7 +39,7 @@ class FakeEventSource {
   }
 }
 
-describe('U-06 LogsPage SSE exponential backoff and disconnect reason', () => {
+describe('LogsPage SSE exponential backoff and disconnect reason', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     FakeEventSource.instances = [];

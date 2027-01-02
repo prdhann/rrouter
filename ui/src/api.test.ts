@@ -13,7 +13,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('U-04 & U-01 API wrapper', () => {
+describe('API wrapper', () => {
   it('builds clean query string for log filters', () => {
     expect(
       buildLogQueryString({

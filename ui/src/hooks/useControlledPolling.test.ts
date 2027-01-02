@@ -9,7 +9,7 @@ function setVisibilityState(state: DocumentVisibilityState) {
   });
 }
 
-describe('U-03 useControlledPolling with fake timers', () => {
+describe('useControlledPolling with fake timers', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     setVisibilityState('visible');

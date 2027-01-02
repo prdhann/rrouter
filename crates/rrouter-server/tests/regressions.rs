@@ -2276,7 +2276,6 @@ async fn vision_adapter_translates_tool_result_images_with_cache_fallback_and_bi
         "raw base64 image must be stripped from tool_result after vision adaptation"
     );
 
-    // Check F-16 billing for vision sub-call
     tokio::time::sleep(Duration::from_millis(50)).await;
     let statuses = state.budget.client_budget_statuses(&store.snapshot());
     let key_status = statuses

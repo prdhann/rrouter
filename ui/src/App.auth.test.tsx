@@ -51,7 +51,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('U-01 App session expiry and 5xx request_id', () => {
+describe('App session expiry and 5xx request_id', () => {
   it('logs out and shows LoginPage with notice when an API call returns 401', async () => {
     const fetchSpy = mockAuthenticatedBoot();
     const user = userEvent.setup();

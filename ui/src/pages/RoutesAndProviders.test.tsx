@@ -51,7 +51,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('U-09 Modular RoutesPage and ProvidersPage behavior + a11y', () => {
+describe('Modular RoutesPage and ProvidersPage behavior + a11y', () => {
   it('switches sub-tabs and opens modals cleanly in modular RoutesPage with zero serious axe violations', async () => {
     const user = userEvent.setup();
     const { container } = render(

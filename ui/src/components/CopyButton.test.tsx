@@ -7,7 +7,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('U-07 CopyButton clipboard verification and manual fallback', () => {
+describe('CopyButton clipboard verification and manual fallback', () => {
   it('shows Copied only when clipboard write succeeds', async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);

@@ -185,7 +185,6 @@ button, input, textarea, select {
   color: inherit;
 }
 
-/* R-39 base-layer interaction affordances */
 a[href],
 button:not(:disabled),
 summary,
@@ -207,7 +206,6 @@ textarea:disabled,
   cursor: not-allowed;
 }
 
-/* R-32 high-contrast focus indicator (tight, no double-border gap) */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -1417,7 +1415,6 @@ input[type="checkbox"]:disabled {
     padding-top: 12px;
   }
 
-  /* Prevent iOS Safari input auto-zoom (R-03) and keep comfortable 44px tap targets */
   .gk-input,
   .gk-select,
   input:not([type="checkbox"]):not([type="radio"]),
